@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MCI Studie – Reaction Time</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:        #f4f1ea;
+            --surface:   #fffdf7;
+            --ink:       #1a1a1a;
+            --ink-soft:  #555;
+            --line:      #d8d3c4;
+            --accent:    #8b1e3f;
+            --accent-2:  #2c4a3e;
+            --warn:      #b34e1f;
+            --display:   'Crimson Pro', 'Times New Roman', serif;
+            --body:      'Inter', system-ui, sans-serif;
+        }
+        * { box-sizing: border-box; }
+        html, body {
+            margin: 0; padding: 0;
+            min-height: 100%;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: var(--body);
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -0.01em; }
+        h1 { font-size: 38px; line-height: 1.1; margin: 0 0 4px 0; }
+        h2 { font-size: 26px; margin: 0 0 12px 0; }
+        h3 { font-size: 18px; margin: 18px 0 8px 0; }
+        p  { margin: 0 0 12px 0; }
+        small { color: var(--ink-soft); font-size: 13px; }
+        code, .key {
+            font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+            font-size: 13px;
+            background: rgba(0,0,0,0.06);
+            padding: 1px 6px;
+            border-radius: 3px;
+        }
+        .key {
+            display: inline-block;
+            border: 1px solid var(--line);
+            background: var(--surface);
+            padding: 2px 9px;
+            font-weight: 600;
+            box-shadow: 0 1px 0 var(--line);
+        }
+
+        /* ============== Layout shell ============== */
+        .page {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 60px 24px 80px;
+        }
+        .topbar {
+            display: flex; align-items: baseline; justify-content: space-between;
+            border-bottom: 1px solid var(--line);
+            padding-bottom: 14px;
+            margin-bottom: 30px;
+        }
+        .topbar .label {
+            font-family: var(--display);
+            font-style: italic;
+            color: var(--ink-soft);
+            font-size: 14px;
+            letter-spacing: 0.04em;
+        }
+        .topbar .step {
+            font-family: var(--body);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--ink-soft);
+        }
+        .progress {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 24px;
+        }
+        .progress span {
+            flex: 1;
+            height: 3px;
+            background: var(--line);
+            border-radius: 1px;
+        }
+        .progress span.active { background: var(--accent); }
+        .progress span.done   { background: var(--accent-2); }
+
+        /* ============== Forms ============== */
+        .field {
+            margin: 16px 0;
+        }
+        .field label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+        .field .req { color: var(--accent); }
+        .field input, .field select {
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            padding: 10px 12px;
+            font: inherit;
+            color: inherit;
+            transition: border-color 120ms;
+        }
+        .field input:focus, .field select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        .field-error {
+            color: var(--accent);
+            font-size: 13px;
+            margin-top: 4px;
+            display: none;
+        }
+        .field.invalid input, .field.invalid select { border-color: var(--accent); }
+        .field.invalid .field-error { display: block; }
+
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+
+        /* ============== Buttons ============== */
+        .btn {
+            display: inline-flex;
+            align-items: center; gap: 8px;
+            background: var(--ink);
+            color: var(--surface);
+            border: none;
+            padding: 12px 24px;
+            font: inherit;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: transform 80ms, background 120ms;
+        }
+        .btn:hover { background: var(--accent); }
+        .btn:active { transform: translateY(1px); }
+        .btn:disabled { background: var(--line); cursor: not-allowed; }
+        .btn.secondary {
+            background: transparent;
+            color: var(--ink);
+            border: 1px solid var(--line);
+        }
+        .btn.secondary:hover { background: var(--surface); border-color: var(--ink); }
+
+        .toolbar { margin-top: 28px; display: flex; gap: 12px; }
+
+        /* ============== Cards & callouts ============== */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            padding: 22px 26px;
+            margin: 18px 0;
+        }
+        .callout {
+            border-left: 3px solid var(--accent);
+            padding: 4px 0 4px 14px;
+            color: var(--ink-soft);
+            font-size: 14px;
+            margin: 16px 0;
+        }
+        ul, ol { margin: 8px 0; padding-left: 22px; }
+        li { margin-bottom: 6px; }
+
+        /* ============== Test stage (full screen, neutral grey) ============== */
+        .test-stage {
+            position: fixed;
+            inset: 0;
+            background: #f0f0f0;
+            display: none;
+            z-index: 20;
+        }
+        .test-stage.active { display: block; }
+        .test-header {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            background: rgba(255,255,255,0.96);
+            border-bottom: 1px solid #ccc;
+            padding: 10px 20px;
+            font-family: var(--body);
+            font-size: 14px;
+            z-index: 22;
+        }
+        .test-header h2 {
+            font-family: var(--display);
+            margin: 0 0 2px 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .test-header .hint { color: #555; }
+        .test-arena {
+            position: absolute;
+            top: 70px; left: 0; right: 0; bottom: 80px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .test-results {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            background: rgba(255,255,255,0.96);
+            border-top: 1px solid #ccc;
+            padding: 10px 20px;
+            font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            max-height: 70px;
+            overflow-y: auto;
+        }
+
+        /* A.1 stimulus */
+        #a1-stimulus {
+            position: absolute;
+            width: 80px; height: 80px;
+            background-color: #f0f0f0;
+            display: none;
+        }
+        /* A.2 SVG */
+        #a2-svg { display: none; }
+        /* A.3 image */
+        #a3-img {
+            display: none;
+            max-width: 70vw; max-height: 60vh;
+            border: 1px solid #999; background: #fff;
+        }
+        #a3-placeholder {
+            display: none;
+            width: 480px; height: 320px;
+            background: #fff; border: 2px solid #999;
+            align-items: center; justify-content: center;
+            font-size: 18px; font-weight: bold; color: #333;
+            padding: 20px; text-align: center; white-space: pre-wrap;
+        }
+
+        .download-area {
+            display: flex; flex-direction: column; gap: 10px;
+            margin-top: 20px;
+        }
+
+        .checkbox-row {
+            display: flex; gap: 10px; align-items: flex-start;
+            margin: 14px 0;
+        }
+        .checkbox-row input { margin-top: 4px; }
+        .checkbox-row label { font-size: 14px; line-height: 1.5; }
+
+        .footer {
+            margin-top: 60px;
+            padding-top: 20px;
+            border-top: 1px solid var(--line);
+            color: var(--ink-soft);
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ============================================================
+     PHASE SHELL (welcome / consent / form / instructions / done)
+     ============================================================ -->
+<main class="page" id="page">
+    <header class="topbar">
+        <div>
+            <span class="label">Mensch-Computer-Interaktion · SS 2026</span>
+        </div>
+        <div class="step" id="step-label">Start</div>
+    </header>
+
+    <div class="progress" id="progress">
+        <span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <!-- Phase 0: Welcome -->
+    <section class="phase" data-phase="welcome">
+        <h1>Reaction Time Studie</h1>
+        <p style="color: var(--ink-soft); font-size: 16px;">
+            Übungsblatt 02 · Aufgabe B · Sommersemester 2026
+        </p>
+
+        <div class="card">
+            <h2>Worum geht's?</h2>
+            <p>
+                In dieser kurzen Studie messen wir Ihre Reaktionszeit in drei
+                Aufgaben unterschiedlicher Komplexität. Die gesamte Studie
+                dauert ca. <b>10–15 Minuten</b>.
+            </p>
+
+            <h3>Ablauf</h3>
+            <ol>
+                <li>Demografische Angaben (1 Min)</li>
+                <li><b>Test A.1</b> – Einfache Reaktionszeit (≈ 3 Min)</li>
+                <li><b>Test A.2</b> – Entscheidungs-Reaktionszeit (≈ 3 Min)</li>
+                <li><b>Test A.3</b> – Speisen-Erkennung (≈ 4 Min)</li>
+                <li>Ergebnis-Datei herunterladen und per Ilias an die Gruppe schicken</li>
+            </ol>
+
+            <h3>Hinweise</h3>
+            <ul>
+                <li>Bitte Browser im <b>Vollbild</b> (F11) nutzen und Benachrichtigungen ausschalten.</li>
+                <li>Empfohlene Browser: <b>Chrome</b> oder <b>Firefox</b>.</li>
+                <li>Nutzen Sie eine externe Tastatur, falls möglich (Laptop-Tastaturen funktionieren aber auch).</li>
+            </ul>
+
+            <div class="callout">
+                Die erhobenen Daten (inkl. Matrikelnummer) werden ausschließlich
+                lokal in Ihrem Browser verarbeitet und am Ende als
+                Textdatei zum Download angeboten. Es findet keine Übertragung
+                an einen Server statt.
+            </div>
+        </div>
+
+        <div class="toolbar">
+            <button class="btn" data-go="form">Studie starten →</button>
+        </div>
+    </section>
+
+    <!-- Phase 1: Demographic form -->
+    <section class="phase" data-phase="form" hidden>
+        <h2>Angaben zur Person</h2>
+        <p style="color: var(--ink-soft);">Pflichtfelder sind mit <span style="color: var(--accent)">*</span> markiert.</p>
+
+        <form id="form" novalidate>
+            <div class="field" data-required>
+                <label>Matrikelnummer <span class="req">*</span></label>
+                <input type="text" id="f-matrikel" inputmode="numeric" maxlength="20" autocomplete="off">
+                <div class="field-error">Bitte angeben.</div>
+            </div>
+
+            <div class="row">
+                <div class="field" data-required>
+                    <label>Alter <span class="req">*</span></label>
+                    <input type="number" id="f-age" min="10" max="120">
+                    <div class="field-error">Bitte angeben.</div>
+                </div>
+                <div class="field" data-required>
+                    <label>Geschlecht <span class="req">*</span></label>
+                    <select id="f-gender">
+                        <option value="">– bitte wählen –</option>
+                        <option>weiblich</option>
+                        <option>männlich</option>
+                        <option>divers</option>
+                        <option>keine Angabe</option>
+                    </select>
+                    <div class="field-error">Bitte wählen.</div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="field" data-required>
+                    <label>Händigkeit <span class="req">*</span></label>
+                    <select id="f-hand">
+                        <option value="">– bitte wählen –</option>
+                        <option>rechts</option>
+                        <option>links</option>
+                        <option>beidhändig</option>
+                    </select>
+                    <div class="field-error">Bitte wählen.</div>
+                </div>
+                <div class="field" data-required>
+                    <label>Sehhilfe getragen <span class="req">*</span></label>
+                    <select id="f-vision">
+                        <option value="">– bitte wählen –</option>
+                        <option>keine</option>
+                        <option>Brille</option>
+                        <option>Kontaktlinsen</option>
+                    </select>
+                    <div class="field-error">Bitte wählen.</div>
+                </div>
+            </div>
+
+            <div class="field">
+                <label>Studiengang / Beruf</label>
+                <input type="text" id="f-study" autocomplete="off">
+            </div>
+
+            <div class="field">
+                <label>Erfahrung mit Computerspielen</label>
+                <select id="f-games">
+                    <option value="">– bitte wählen –</option>
+                    <option>keine</option>
+                    <option>gelegentlich (≤ 2h/Woche)</option>
+                    <option>regelmäßig (3–10h/Woche)</option>
+                    <option>häufig (> 10h/Woche)</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Eingabegerät</label>
+                <input type="text" id="f-device" placeholder="z. B. Laptop-Tastatur, externe mechanische Tastatur" autocomplete="off">
+            </div>
+
+            <div class="checkbox-row" data-required-check>
+                <input type="checkbox" id="f-consent">
+                <label for="f-consent">
+                    Ich bestätige, dass meine Angaben freiwillig sind und ich am
+                    Ende der Studie eine Datei mit meinen Eingaben und
+                    Testergebnissen herunterladen werde, die ich anschließend
+                    eigenverantwortlich an die durchführende Studierendengruppe
+                    weiterleite.
+                </label>
+            </div>
+            <div class="field-error" id="consent-error">Bitte bestätigen.</div>
+        </form>
+
+        <div class="toolbar">
+            <button class="btn secondary" data-go="welcome">← Zurück</button>
+            <button class="btn" id="form-submit">Weiter zu Test A.1 →</button>
+        </div>
+    </section>
+
+    <!-- Phase 2: A.1 instructions -->
+    <section class="phase" data-phase="a1-intro" hidden>
+        <h2>Test A.1 – Einfache Reaktionszeit</h2>
+        <div class="card">
+            <p>
+                Es erscheint <b>30 mal</b> ein Rechteck an einer zufälligen
+                Position auf dem Bildschirm. Das Rechteck hebt sich langsam
+                vom Hintergrund ab.
+            </p>
+            <p>
+                Drücken Sie die <span class="key">Leertaste</span>, sobald
+                Sie das Rechteck wahrnehmen. Drücken Sie <b>nicht</b>,
+                solange noch nichts zu sehen ist – das wird als Fehler
+                gewertet.
+            </p>
+            <p style="color: var(--ink-soft); font-size: 14px;">
+                Der Test startet, sobald Sie unten klicken und einmal die
+                Leertaste drücken. Die Pause zwischen zwei Stimuli beträgt
+                2–6 Sekunden.
+            </p>
+        </div>
+        <div class="toolbar">
+            <button class="btn" data-go="a1-run">Test A.1 starten →</button>
+        </div>
+    </section>
+
+    <!-- Phase 3: A.2 instructions -->
+    <section class="phase" data-phase="a2-intro" hidden>
+        <h2>Test A.2 – Entscheidungs-Reaktionszeit</h2>
+        <div class="card">
+            <p>
+                Es erscheinen entweder <b>Kreise</b> oder <b>Dreiecke</b>
+                in grüner oder gelber Farbe. <b>30 Stimuli</b> insgesamt.
+            </p>
+            <p>
+                Drücken Sie die <span class="key">Leertaste</span>
+                <b>nur bei Kreisen</b> (egal welche Farbe).
+                Drücken bei einem Dreieck zählt als Fehler.
+            </p>
+            <p style="color: var(--ink-soft); font-size: 14px;">
+                Der Test startet, sobald Sie unten klicken und einmal die
+                Leertaste drücken.
+            </p>
+        </div>
+        <div class="toolbar">
+            <button class="btn" data-go="a2-run">Test A.2 starten →</button>
+        </div>
+    </section>
+
+    <!-- Phase 4: A.3 instructions -->
+    <section class="phase" data-phase="a3-intro" hidden>
+        <h2>Test A.3 – Speisen-Erkennung</h2>
+        <div class="card">
+            <p>
+                Es werden <b>30 Speisebilder</b> gezeigt. Entscheiden Sie
+                so schnell wie möglich, aus welchem Land das Gericht stammt:
+            </p>
+            <p style="margin: 18px 0;">
+                <span class="key">D</span> Deutschland &nbsp;
+                <span class="key">F</span> Vietnam &nbsp;
+                <span class="key">G</span> Spanien
+            </p>
+            <p style="color: var(--ink-soft); font-size: 14px;">
+                Eine falsche Taste zählt als Fehler. Pause zwischen den
+                Bildern: 2–6 Sekunden.
+            </p>
+        </div>
+        <div class="toolbar">
+            <button class="btn" data-go="a3-run">Test A.3 starten →</button>
+        </div>
+    </section>
+
+    <!-- Phase 5: Done & download -->
+    <section class="phase" data-phase="done" hidden>
+        <h2>Vielen Dank!</h2>
+        <div class="card">
+            <p>
+                Alle drei Tests sind abgeschlossen. Bitte laden Sie nun die
+                Ergebnisdatei herunter und schicken Sie sie an die Gruppe
+                über das Ilias-Forum.
+            </p>
+
+            <div class="download-area">
+                <button class="btn" id="download-btn">
+                    Ergebnisdatei herunterladen
+                </button>
+                <small id="filename-hint"></small>
+            </div>
+
+            <h3>Vorschau der Daten</h3>
+            <pre id="preview" style="background: var(--bg); border: 1px solid var(--line); padding: 12px; font-size: 12px; max-height: 320px; overflow-y: auto;"></pre>
+        </div>
+        <div class="toolbar">
+            <button class="btn secondary" id="restart-btn">Neue Sitzung starten</button>
+        </div>
+    </section>
+
+    <footer class="footer">
+        Universität Stuttgart · Institut für Visualisierung und Interaktive Systeme · MCI SS 2026
+    </footer>
+</main>
+
+<!-- ============================================================
+     A.1 STAGE
+     ============================================================ -->
+<div class="test-stage" id="a1-stage">
+    <div class="test-header">
+        <h2>A.1 – Einfache Reaktionszeit</h2>
+        <div class="hint" id="a1-hint">Drücken Sie <b>SPACE</b>, um zu starten.</div>
+    </div>
+    <div class="test-arena">
+        <div id="a1-stimulus"></div>
+    </div>
+    <div class="test-results" id="a1-results">Trial 0 / 30</div>
+</div>
+
+<!-- ============================================================
+     A.2 STAGE
+     ============================================================ -->
+<div class="test-stage" id="a2-stage">
+    <div class="test-header">
+        <h2>A.2 – Entscheidungs-Reaktionszeit</h2>
+        <div class="hint" id="a2-hint">Drücken Sie <b>SPACE</b>, um zu starten. SPACE nur bei <b>Kreisen</b>.</div>
+    </div>
+    <div class="test-arena">
+        <svg id="a2-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+    <div class="test-results" id="a2-results">Trial 0 / 30</div>
+</div>
+
+<!-- ============================================================
+     A.3 STAGE
+     ============================================================ -->
+<div class="test-stage" id="a3-stage">
+    <div class="test-header">
+        <h2>A.3 – Speisen-Erkennung</h2>
+        <div class="hint" id="a3-hint">Drücken Sie <b>SPACE</b>, um zu starten. <b>D</b> = DE, <b>F</b> = VN, <b>G</b> = ES.</div>
+    </div>
+    <div class="test-arena">
+        <img id="a3-img" alt="dish">
+        <div id="a3-placeholder"></div>
+    </div>
+    <div class="test-results" id="a3-results">Trial 0 / 30</div>
+</div>
+
+<script>
+// ===========================================================================
+// MCI Reaction-Time Study  -- single-page application
+//
+// Phase flow:  welcome -> form -> a1-intro -> a1-run -> a2-intro -> a2-run
+//                       -> a3-intro -> a3-run -> done
+// Each "*-run" phase activates a full-screen test stage. The page UI is
+// hidden while a test is running.
+// ===========================================================================
+
+// ----- helper utils ----------------------------------------------------------
+const $  = (sel, root=document) => root.querySelector(sel);
+const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+
+function getMean(d){ if(!d.length) return 0; let s=0; for(const v of d) s+=v; return s/d.length; }
+function getSD(d){ if(!d.length) return 0; const m=getMean(d); let s=0; for(const v of d) s+=(v-m)**2; return Math.sqrt(s/d.length); }
+function pearson(xs, ys) {
+    const n = xs.length;
+    if (n < 2) return NaN;
+    const mx = getMean(xs), my = getMean(ys);
+    let num=0, dx=0, dy=0;
+    for (let i=0;i<n;i++){ const a=xs[i]-mx, b=ys[i]-my; num+=a*b; dx+=a*a; dy+=b*b; }
+    const d = Math.sqrt(dx*dy);
+    return d === 0 ? NaN : num / d;
+}
+function randBetween(a,b){ return Math.random()*(b-a)+a; }
+function shuffle(arr){
+    const a = arr.slice();
+    for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+    return a;
+}
+function pad2(n){ return n < 10 ? '0'+n : ''+n; }
+
+// ----- session data store ----------------------------------------------------
+const session = {
+    startedAt: new Date().toISOString(),
+    demographics: null,
+    a1: null,
+    a2: null,
+    a3: null,
+};
+
+// ===========================================================================
+// PHASE NAVIGATION
+// ===========================================================================
+const PHASE_ORDER = ['welcome', 'form', 'a1-intro', 'a1-run', 'a2-intro', 'a2-run', 'a3-intro', 'a3-run', 'done'];
+const PROGRESS_GROUPS = {
+    welcome: 0, form: 0,
+    'a1-intro': 1, 'a1-run': 1,
+    'a2-intro': 2, 'a2-run': 2,
+    'a3-intro': 3, 'a3-run': 3,
+    done: 4,
+};
+const STEP_LABEL = {
+    welcome: 'Start', form: 'Angaben',
+    'a1-intro': 'Test 1 von 3', 'a1-run': 'Test 1 von 3',
+    'a2-intro': 'Test 2 von 3', 'a2-run': 'Test 2 von 3',
+    'a3-intro': 'Test 3 von 3', 'a3-run': 'Test 3 von 3',
+    done: 'Fertig',
+};
+
+let currentPhase = 'welcome';
+
+function go(phase) {
+    // hide all phases & test stages
+    $$('.phase').forEach(el => el.hidden = true);
+    $$('.test-stage').forEach(el => el.classList.remove('active'));
+
+    currentPhase = phase;
+    const isRun = phase.endsWith('-run');
+
+    if (!isRun) {
+        const el = $(`.phase[data-phase="${phase}"]`);
+        if (el) el.hidden = false;
+        $('#page').style.display = '';
+    } else {
+        $('#page').style.display = 'none';
+    }
+
+    // update progress + step label
+    $('#step-label').textContent = STEP_LABEL[phase] || '';
+    const pi = PROGRESS_GROUPS[phase];
+    $$('#progress span').forEach((s, i) => {
+        s.classList.remove('active', 'done');
+        if (i <  pi) s.classList.add('done');
+        if (i === pi) s.classList.add('active');
+    });
+
+    // run-phase activations
+    if (phase === 'a1-run') { $('#a1-stage').classList.add('active'); a1.start(); }
+    if (phase === 'a2-run') { $('#a2-stage').classList.add('active'); a2.start(); }
+    if (phase === 'a3-run') { $('#a3-stage').classList.add('active'); a3.start(); }
+    if (phase === 'done')   { renderDownload(); }
+
+    window.scrollTo(0, 0);
+}
+
+// wire up [data-go] buttons
+$$('[data-go]').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-go');
+        if (target === 'form' && currentPhase === 'welcome') { go('form'); return; }
+        if (currentPhase === 'form' && target !== 'welcome') {
+            // intercept: only allow leaving form via submit handler
+            return;
+        }
+        go(target);
+    });
+});
+
+// form submit
+$('#form-submit').addEventListener('click', () => {
+    if (validateForm()) {
+        session.demographics = collectForm();
+        go('a1-intro');
+    }
+});
+
+function validateForm() {
+    let ok = true;
+    $$('[data-required]').forEach(f => {
+        const input = f.querySelector('input, select');
+        if (!input.value || !input.value.trim()) {
+            f.classList.add('invalid');
+            ok = false;
+        } else {
+            f.classList.remove('invalid');
+        }
+    });
+    const consent = $('#f-consent');
+    if (!consent.checked) {
+        $('#consent-error').style.display = 'block';
+        ok = false;
+    } else {
+        $('#consent-error').style.display = 'none';
+    }
+    return ok;
+}
+function collectForm() {
+    return {
+        matrikelnummer:  $('#f-matrikel').value.trim(),
+        age:             $('#f-age').value.trim(),
+        gender:          $('#f-gender').value,
+        handedness:      $('#f-hand').value,
+        vision:          $('#f-vision').value,
+        study_or_job:    $('#f-study').value.trim(),
+        gaming:          $('#f-games').value,
+        input_device:    $('#f-device').value.trim(),
+    };
+}
+
+// ===========================================================================
+// TEST A.1 -- simple reaction time
+// ===========================================================================
+const a1 = (() => {
+    const NUM_TRIALS = 30;
+    const PAUSE_MIN = 2000, PAUSE_MAX = 6000;
+    const FADE_MS = 3000;
+    const BG_RGB = [240, 240, 240];
+    const TGT_RGB = [220, 30, 30];
+    const SIZE = 80;
+
+    let active=false, visible=false, ts=0;
+    let pauseTimer=null, rafId=null;
+    let trials=0, times=[], distances=[], earlyPresses=0;
+    let pendingDistance=0;
+    let started=false;
+
+    const stimEl  = $('#a1-stimulus');
+    const hintEl  = $('#a1-hint');
+    const resEl   = $('#a1-results');
+    const arenaEl = () => $('#a1-stage .test-arena');
+
+    function place() {
+        const a = arenaEl();
+        const r = a.getBoundingClientRect();
+        const maxX = Math.max(0, r.width  - SIZE);
+        const maxY = Math.max(0, r.height - SIZE);
+        const x = Math.floor(Math.random() * maxX);
+        const y = Math.floor(Math.random() * maxY);
+        stimEl.style.left = x + 'px';
+        stimEl.style.top  = y + 'px';
+        const cx = x + SIZE/2, cy = y + SIZE/2;
+        const ax = r.width/2,  ay = r.height/2;
+        return Math.sqrt((cx-ax)**2 + (cy-ay)**2);
+    }
+    function rgb([r,g,b]){ return `rgb(${Math.round(r)},${Math.round(g)},${Math.round(b)})`; }
+
+    function fadeStep(start) {
+        return function step(now) {
+            const t = Math.min(1, (now - start) / FADE_MS);
+            const c = [
+                BG_RGB[0]+(TGT_RGB[0]-BG_RGB[0])*t,
+                BG_RGB[1]+(TGT_RGB[1]-BG_RGB[1])*t,
+                BG_RGB[2]+(TGT_RGB[2]-BG_RGB[2])*t,
+            ];
+            stimEl.style.backgroundColor = rgb(c);
+            if (t < 1 && visible) rafId = requestAnimationFrame(step);
+        };
+    }
+
+    function nextTrial() {
+        visible = false;
+        stimEl.style.display = 'none';
+        stimEl.style.backgroundColor = rgb(BG_RGB);
+        if (trials >= NUM_TRIALS) { finish(); return; }
+
+        pauseTimer = setTimeout(() => {
+            pendingDistance = place();
+            stimEl.style.display = 'block';
+            visible = true;
+            ts = Date.now();
+            rafId = requestAnimationFrame(fadeStep(performance.now()));
+        }, randBetween(PAUSE_MIN, PAUSE_MAX));
+    }
+
+    function recordReaction() {
+        const dt = Date.now() - ts;
+        times.push(dt);
+        distances.push(pendingDistance);
+        trials++;
+        if (rafId) cancelAnimationFrame(rafId);
+        updateRes(false);
+        nextTrial();
+    }
+
+    function updateRes(final) {
+        const corr = pearson(distances, times);
+        let s = `Trial ${trials} / ${NUM_TRIALS}  ·  Errors: ${earlyPresses}`;
+        if (times.length) s += `  ·  Mean: ${Math.round(getMean(times))} ms  ·  SD: ${Math.round(getSD(times))} ms`;
+        if (times.length >= 2 && !isNaN(corr)) s += `  ·  r(dist,RT) = ${corr.toFixed(3)}`;
+        resEl.textContent = s;
+    }
+
+    function start() {
+        active = true;
+        started = false;
+        trials=0; times=[]; distances=[]; earlyPresses=0;
+        hintEl.innerHTML = 'Drücken Sie <b>SPACE</b>, um zu starten.';
+        stimEl.style.display = 'none';
+        resEl.textContent = `Trial 0 / ${NUM_TRIALS}`;
+    }
+
+    function finish() {
+        active = false;
+        clearTimeout(pauseTimer);
+        if (rafId) cancelAnimationFrame(rafId);
+        const corr = pearson(distances, times);
+        session.a1 = {
+            trials_completed: times.length,
+            errors_early_press: earlyPresses,
+            error_rate_pct: +(((earlyPresses) / (times.length + earlyPresses || 1)) * 100).toFixed(1),
+            mean_rt_ms: times.length ? Math.round(getMean(times)) : null,
+            sd_rt_ms:   times.length ? Math.round(getSD(times)) : null,
+            correlation_distance_rt: isNaN(corr) ? null : +corr.toFixed(3),
+            raw_trials: times.map((t,i) => ({ rt_ms: t, distance_px: Math.round(distances[i]) })),
+        };
+        // brief confirmation, then move to A.2 intro
+        hintEl.innerHTML = 'Test A.1 abgeschlossen — wechsle zu A.2 …';
+        setTimeout(() => go('a2-intro'), 800);
+    }
+
+    function onKey(e) {
+        if (!active) return;
+        if (e.key !== ' ') return;
+        e.preventDefault();
+        if (!started) {
+            started = true;
+            hintEl.innerHTML = "Drücken Sie <b>SPACE</b>, sobald das Rechteck erscheint.";
+            nextTrial();
+            return;
+        }
+        if (visible) recordReaction();
+        else { earlyPresses++; updateRes(false); }
+    }
+    document.addEventListener('keydown', onKey);
+
+    return { start };
+})();
+
+// ===========================================================================
+// TEST A.2 -- decision reaction time
+// ===========================================================================
+const a2 = (() => {
+    const NUM_TRIALS = 30;
+    const PAUSE_C_MIN=2000, PAUSE_C_MAX=6000;
+    const PAUSE_T_MIN=1000, PAUSE_T_MAX=4000;
+    const TRIANGLE_MS = 1500;
+    const SIZE_MIN=100, SIZE_MAX=300;
+    const COLORS = { green:'#1eaa3c', yellow:'#e6c200' };
+
+    let active=false, visible=false, started=false;
+    let cur=null, pauseTimer=null, triTimer=null;
+    let trials=0;
+    let timesGreen=[], timesYellow=[];
+    let errTri=0, errEarly=0;
+    let circlesShown=0, trianglesShown=0;
+
+    const svg = $('#a2-svg');
+    const hintEl = $('#a2-hint');
+    const resEl  = $('#a2-results');
+
+    function clearStim(){ svg.innerHTML=''; svg.style.display='none'; }
+
+    function showStim(shape, color, size) {
+        const ns = 'http://www.w3.org/2000/svg';
+        svg.setAttribute('width', size); svg.setAttribute('height', size);
+        svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
+        svg.innerHTML = '';
+        const fill = COLORS[color];
+        if (shape === 'circle') {
+            const c = document.createElementNS(ns,'circle');
+            c.setAttribute('cx',size/2); c.setAttribute('cy',size/2);
+            c.setAttribute('r',size/2-2); c.setAttribute('fill', fill);
+            svg.appendChild(c);
+        } else {
+            const p = document.createElementNS(ns,'polygon');
+            p.setAttribute('points', `${size/2},2 ${size-2},${size-2} 2,${size-2}`);
+            p.setAttribute('fill', fill);
+            svg.appendChild(p);
+        }
+        svg.style.display = 'block';
+    }
+
+    function present() {
+        const shape = Math.random() < 0.5 ? 'circle' : 'triangle';
+        const color = Math.random() < 0.5 ? 'green'  : 'yellow';
+        const size  = Math.round(randBetween(SIZE_MIN, SIZE_MAX));
+        cur = { shape, color, size, ts: Date.now() };
+        visible = true;
+        showStim(shape, color, size);
+        if (shape === 'circle') circlesShown++;
+        else {
+            trianglesShown++;
+            triTimer = setTimeout(() => {
+                if (cur && cur.shape === 'triangle') endAfterTri(false);
+            }, TRIANGLE_MS);
+        }
+    }
+
+    function endAfterCircle() {
+        clearStim(); visible=false; cur=null;
+        trials++;
+        updateRes(false);
+        if (trials >= NUM_TRIALS) { finish(); return; }
+        pauseTimer = setTimeout(present, randBetween(PAUSE_C_MIN, PAUSE_C_MAX));
+    }
+    function endAfterTri(wasErr) {
+        clearTimeout(triTimer);
+        clearStim(); visible=false; cur=null;
+        trials++;
+        if (wasErr) errTri++;
+        updateRes(false);
+        if (trials >= NUM_TRIALS) { finish(); return; }
+        pauseTimer = setTimeout(present, randBetween(PAUSE_T_MIN, PAUSE_T_MAX));
+    }
+
+    function updateRes() {
+        const all = timesGreen.concat(timesYellow);
+        let s = `Trial ${trials} / ${NUM_TRIALS}  ·  Errors: ${errTri+errEarly}`;
+        if (all.length) s += `  ·  Mean: ${Math.round(getMean(all))} ms  ·  SD: ${Math.round(getSD(all))} ms`;
+        resEl.textContent = s;
+    }
+
+    function start() {
+        active = true; started = false;
+        trials=0; timesGreen=[]; timesYellow=[];
+        errTri=0; errEarly=0; circlesShown=0; trianglesShown=0;
+        hintEl.innerHTML = "Drücken Sie <b>SPACE</b>, um zu starten. Dann SPACE nur bei <b>Kreisen</b>.";
+        clearStim();
+        resEl.textContent = `Trial 0 / ${NUM_TRIALS}`;
+    }
+
+    function finish() {
+        active = false;
+        clearTimeout(pauseTimer); clearTimeout(triTimer);
+        const all = timesGreen.concat(timesYellow);
+        const totalErr = errTri + errEarly;
+        const totalAtt = all.length + totalErr;
+        session.a2 = {
+            trials_completed: trials,
+            circles_shown: circlesShown,
+            triangles_shown: trianglesShown,
+            valid_circle_reactions: all.length,
+            errors_pressed_on_triangle: errTri,
+            errors_early_press: errEarly,
+            total_errors: totalErr,
+            error_rate_pct: +((totalErr / (totalAtt || 1)) * 100).toFixed(1),
+            overall_mean_rt_ms: all.length ? Math.round(getMean(all)) : null,
+            overall_sd_rt_ms:   all.length ? Math.round(getSD(all))   : null,
+            green_circles: {
+                n: timesGreen.length,
+                mean_rt_ms: timesGreen.length ? Math.round(getMean(timesGreen)) : null,
+                sd_rt_ms:   timesGreen.length ? Math.round(getSD(timesGreen))   : null,
+                raw: timesGreen.slice(),
+            },
+            yellow_circles: {
+                n: timesYellow.length,
+                mean_rt_ms: timesYellow.length ? Math.round(getMean(timesYellow)) : null,
+                sd_rt_ms:   timesYellow.length ? Math.round(getSD(timesYellow))   : null,
+                raw: timesYellow.slice(),
+            },
+        };
+        hintEl.innerHTML = 'Test A.2 abgeschlossen — wechsle zu A.3 …';
+        setTimeout(() => go('a3-intro'), 800);
+    }
+
+    function onKey(e) {
+        if (!active) return;
+        if (e.key !== ' ') return;
+        e.preventDefault();
+        if (!started) {
+            started = true;
+            hintEl.innerHTML = "<b>SPACE</b> nur bei <b>Kreisen</b> drücken.";
+            pauseTimer = setTimeout(present, randBetween(PAUSE_C_MIN, PAUSE_C_MAX));
+            return;
+        }
+        if (!visible) { errEarly++; updateRes(false); return; }
+        if (cur.shape === 'circle') {
+            const dt = Date.now() - cur.ts;
+            if (cur.color === 'green') timesGreen.push(dt);
+            else                       timesYellow.push(dt);
+            endAfterCircle();
+        } else {
+            endAfterTri(true);
+        }
+    }
+    document.addEventListener('keydown', onKey);
+
+    return { start };
+})();
+
+// ===========================================================================
+// TEST A.3 -- complex stimuli (dishes)
+// ===========================================================================
+const a3 = (() => {
+    const NUM_TRIALS = 30;
+    const PAUSE_MIN = 2000, PAUSE_MAX = 6000;
+
+    const DISHES = [
+        { country:'DE', key:'d', file:'de/de_01.webp' },
+        { country:'DE', key:'d', file:'de/de_02.jpeg' },
+        { country:'DE', key:'d', file:'de/de_03.webp' },
+        { country:'DE', key:'d', file:'de/de_04.jpeg' },
+        { country:'DE', key:'d', file:'de/de_05.webp' },
+        { country:'DE', key:'d', file:'de/de_06.webp' },
+        { country:'DE', key:'d', file:'de/de_07.webp' },
+        { country:'DE', key:'d', file:'de/de_08.jpg'  },
+        { country:'DE', key:'d', file:'de/de_09.jpeg' },
+        { country:'DE', key:'d', file:'de/de_10.jpg'  },
+        { country:'VN', key:'f', file:'vs/vs_01.jpg'  },
+        { country:'VN', key:'f', file:'vs/vs_02.webp' },
+        { country:'VN', key:'f', file:'vs/vs_03.avif' },
+        { country:'VN', key:'f', file:'vs/vs_04.jpg'  },
+        { country:'VN', key:'f', file:'vs/vs_05.png'  },
+        { country:'VN', key:'f', file:'vs/vs_06.jpg'  },
+        { country:'VN', key:'f', file:'vs/vs_07.jpg'  },
+        { country:'VN', key:'f', file:'vs/vs_08.jpg'  },
+        { country:'VN', key:'f', file:'vs/vs_09.webp' },
+        { country:'VN', key:'f', file:'vs/vs_10.jpg'  },
+        { country:'ES', key:'g', file:'es/es_01.avif' },
+        { country:'ES', key:'g', file:'es/es_02.webp' },
+        { country:'ES', key:'g', file:'es/es_03.jpg'  },
+        { country:'ES', key:'g', file:'es/es_04.webp' },
+        { country:'ES', key:'g', file:'es/es_05.webp' },
+        { country:'ES', key:'g', file:'es/es_06.webp' },
+        { country:'ES', key:'g', file:'es/es_07.webp' },
+        { country:'ES', key:'g', file:'es/es_08.jpg'  },
+        { country:'ES', key:'g', file:'es/es_09.jpg'  },
+        { country:'ES', key:'g', file:'es/es_10.webp' },
+    ];
+
+    let active=false, visible=false, started=false;
+    let order=[], idx=0, cur=null, ts=0, pauseTimer=null;
+    const stats = {
+        DE: { times: [], errors: 0, shown: 0 },
+        VN: { times: [], errors: 0, shown: 0 },
+        ES: { times: [], errors: 0, shown: 0 },
+    };
+    let errEarly = 0;
+
+    const imgEl  = $('#a3-img');
+    const phEl   = $('#a3-placeholder');
+    const hintEl = $('#a3-hint');
+    const resEl  = $('#a3-results');
+
+    function clearStim(){ imgEl.style.display='none'; phEl.style.display='none'; }
+
+    function showStim() {
+        const dish = cur;
+        let resolved = false;
+        const onload = () => {
+            if (resolved) return; resolved = true;
+            imgEl.style.display='block'; phEl.style.display='none';
+            visible=true; ts=Date.now();
+        };
+        const onerr = () => {
+            if (resolved) return; resolved = true;
+            imgEl.style.display='none';
+            phEl.textContent = '[image missing]\n' + dish.file;
+            phEl.style.display='flex';
+            visible=true; ts=Date.now();
+        };
+        imgEl.onload = onload; imgEl.onerror = onerr;
+        imgEl.src = 'images/' + dish.file;
+        setTimeout(() => {
+            if (!resolved && imgEl.complete && imgEl.naturalWidth > 0) onload();
+            else if (!resolved && imgEl.complete) onerr();
+        }, 50);
+    }
+
+    function preload() {
+        for (const d of DISHES) { const i = new Image(); i.src = 'images/' + d.file; }
+    }
+
+    function nextTrial() {
+        clearStim(); visible=false; cur=null;
+        if (idx >= NUM_TRIALS) { finish(); return; }
+        pauseTimer = setTimeout(() => {
+            cur = order[idx];
+            stats[cur.country].shown++;
+            showStim();
+        }, randBetween(PAUSE_MIN, PAUSE_MAX));
+    }
+
+    function record(key) {
+        const dt = Date.now() - ts;
+        const correct = key === cur.key;
+        if (correct) stats[cur.country].times.push(dt);
+        else         stats[cur.country].errors++;
+        idx++;
+        clearStim(); visible=false; cur=null;
+        updateRes();
+        nextTrial();
+    }
+
+    function updateRes() {
+        let all=[]; let err=errEarly;
+        for (const k of ['DE','VN','ES']) { all = all.concat(stats[k].times); err += stats[k].errors; }
+        let s = `Trial ${idx} / ${NUM_TRIALS}  ·  Errors: ${err}`;
+        if (all.length) s += `  ·  Mean: ${Math.round(getMean(all))} ms`;
+        resEl.textContent = s;
+    }
+
+    function start() {
+        active = true; started = false;
+        for (const k of ['DE','VN','ES']) { stats[k].times=[]; stats[k].errors=0; stats[k].shown=0; }
+        errEarly = 0; idx = 0;
+        order = shuffle(DISHES.slice());
+        hintEl.innerHTML = "Drücken Sie <b>SPACE</b>, um zu starten. <b>D</b> = Deutsch, <b>F</b> = Vietnamesisch, <b>G</b> = Spanisch.";
+        clearStim();
+        resEl.textContent = `Trial 0 / ${NUM_TRIALS}`;
+    }
+
+    function finish() {
+        active = false;
+        clearTimeout(pauseTimer);
+        const all = stats.DE.times.concat(stats.VN.times, stats.ES.times);
+        const errsTotal = stats.DE.errors + stats.VN.errors + stats.ES.errors + errEarly;
+        const att = all.length + errsTotal;
+        session.a3 = {
+            trials_completed: idx,
+            stimuli_shown: stats.DE.shown + stats.VN.shown + stats.ES.shown,
+            correct_decisions: all.length,
+            errors_wrong_key: stats.DE.errors + stats.VN.errors + stats.ES.errors,
+            errors_early_press: errEarly,
+            total_errors: errsTotal,
+            error_rate_pct: +((errsTotal / (att || 1)) * 100).toFixed(1),
+            overall_mean_rt_ms: all.length ? Math.round(getMean(all)) : null,
+            overall_sd_rt_ms:   all.length ? Math.round(getSD(all))   : null,
+            per_country: {
+                DE: countryBlock('DE'),
+                VN: countryBlock('VN'),
+                ES: countryBlock('ES'),
+            },
+        };
+        hintEl.innerHTML = 'Test A.3 abgeschlossen — Daten werden vorbereitet …';
+        setTimeout(() => go('done'), 800);
+    }
+
+    function countryBlock(k) {
+        const s = stats[k];
+        const t = s.times.length + s.errors;
+        return {
+            shown: s.shown,
+            correct: s.times.length,
+            errors: s.errors,
+            error_rate_pct: t ? +((s.errors / t) * 100).toFixed(1) : 0,
+            mean_rt_ms: s.times.length ? Math.round(getMean(s.times)) : null,
+            sd_rt_ms:   s.times.length ? Math.round(getSD(s.times))   : null,
+            raw: s.times.slice(),
+        };
+    }
+
+    function onKey(e) {
+        if (!active) return;
+        const k = e.key.toLowerCase();
+        if (k === ' ') {
+            e.preventDefault();
+            if (!started) {
+                started = true;
+                hintEl.innerHTML = "<b>D</b> = Deutsch &nbsp; <b>F</b> = Vietnamesisch &nbsp; <b>G</b> = Spanisch";
+                nextTrial();
+                return;
+            }
+            errEarly++; updateRes();
+            return;
+        }
+        if (!started) return;
+        if (k === 'd' || k === 'f' || k === 'g') {
+            if (!visible) { errEarly++; updateRes(); return; }
+            record(k);
+        }
+    }
+    document.addEventListener('keydown', onKey);
+
+    preload();
+    return { start };
+})();
+
+// ===========================================================================
+// FINAL DOWNLOAD
+// ===========================================================================
+function buildReportText() {
+    const d = session.demographics || {};
+    const lines = [];
+    lines.push('================================================================');
+    lines.push('  MCI Reaction Time Study  --  Sommersemester 2026');
+    lines.push('  Universitaet Stuttgart, Institut fuer Visualisierung und');
+    lines.push('  Interaktive Systeme  (Prof. Dr. A. Bulling)');
+    lines.push('================================================================');
+    lines.push(`Session start (ISO):   ${session.startedAt}`);
+    lines.push(`Session end   (ISO):   ${new Date().toISOString()}`);
+    lines.push(`User-Agent:            ${navigator.userAgent}`);
+    lines.push(`Screen:                ${screen.width}x${screen.height}, devicePixelRatio=${window.devicePixelRatio}`);
+    lines.push(`Window:                ${window.innerWidth}x${window.innerHeight}`);
+    lines.push(`Language:              ${navigator.language}`);
+    lines.push('');
+    lines.push('--- Demographics ----------------------------------------------');
+    lines.push(`Matrikelnummer:        ${d.matrikelnummer || ''}`);
+    lines.push(`Alter:                 ${d.age || ''}`);
+    lines.push(`Geschlecht:            ${d.gender || ''}`);
+    lines.push(`Haendigkeit:           ${d.handedness || ''}`);
+    lines.push(`Sehhilfe:              ${d.vision || ''}`);
+    lines.push(`Studiengang/Beruf:     ${d.study_or_job || ''}`);
+    lines.push(`Spielerfahrung:        ${d.gaming || ''}`);
+    lines.push(`Eingabegeraet:         ${d.input_device || ''}`);
+    lines.push('');
+
+    // A.1
+    lines.push('--- A.1  Simple Reaction Time --------------------------------');
+    if (session.a1) {
+        const r = session.a1;
+        lines.push(`Trials completed:      ${r.trials_completed}`);
+        lines.push(`Errors (early press):  ${r.errors_early_press}`);
+        lines.push(`Error rate:            ${r.error_rate_pct} %`);
+        lines.push(`Mean RT:               ${r.mean_rt_ms} ms`);
+        lines.push(`SD RT:                 ${r.sd_rt_ms} ms`);
+        lines.push(`Correlation distance/RT:  r = ${r.correlation_distance_rt}`);
+        lines.push('');
+        lines.push('  Raw trials  (rt_ms, distance_px):');
+        for (const t of r.raw_trials) lines.push(`    ${t.rt_ms}, ${t.distance_px}`);
+    } else { lines.push('(not completed)'); }
+    lines.push('');
+
+    // A.2
+    lines.push('--- A.2  Decision Reaction Time ------------------------------');
+    if (session.a2) {
+        const r = session.a2;
+        lines.push(`Trials completed:      ${r.trials_completed}`);
+        lines.push(`Circles shown:         ${r.circles_shown}`);
+        lines.push(`Triangles shown:       ${r.triangles_shown}`);
+        lines.push(`Valid circle reactions:${r.valid_circle_reactions}`);
+        lines.push(`Errors triangle press: ${r.errors_pressed_on_triangle}`);
+        lines.push(`Errors early press:    ${r.errors_early_press}`);
+        lines.push(`Total errors:          ${r.total_errors}`);
+        lines.push(`Error rate:            ${r.error_rate_pct} %`);
+        lines.push(`Overall mean RT:       ${r.overall_mean_rt_ms} ms`);
+        lines.push(`Overall SD RT:         ${r.overall_sd_rt_ms} ms`);
+        lines.push(`  Green circles:  n=${r.green_circles.n}, mean=${r.green_circles.mean_rt_ms} ms, sd=${r.green_circles.sd_rt_ms} ms`);
+        lines.push(`  Yellow circles: n=${r.yellow_circles.n}, mean=${r.yellow_circles.mean_rt_ms} ms, sd=${r.yellow_circles.sd_rt_ms} ms`);
+        lines.push('');
+        lines.push('  Raw RTs green:  ' + r.green_circles.raw.join(', '));
+        lines.push('  Raw RTs yellow: ' + r.yellow_circles.raw.join(', '));
+    } else { lines.push('(not completed)'); }
+    lines.push('');
+
+    // A.3
+    lines.push('--- A.3  Complex Stimuli (Dishes) ----------------------------');
+    if (session.a3) {
+        const r = session.a3;
+        lines.push(`Trials completed:      ${r.trials_completed}`);
+        lines.push(`Stimuli shown:         ${r.stimuli_shown}`);
+        lines.push(`Correct decisions:     ${r.correct_decisions}`);
+        lines.push(`Errors wrong key:      ${r.errors_wrong_key}`);
+        lines.push(`Errors early press:    ${r.errors_early_press}`);
+        lines.push(`Total errors:          ${r.total_errors}`);
+        lines.push(`Error rate:            ${r.error_rate_pct} %`);
+        lines.push(`Overall mean RT:       ${r.overall_mean_rt_ms} ms`);
+        lines.push(`Overall SD RT:         ${r.overall_sd_rt_ms} ms`);
+        for (const k of ['DE','VN','ES']) {
+            const c = r.per_country[k];
+            lines.push(`  ${k}: shown=${c.shown}, correct=${c.correct}, errors=${c.errors} (${c.error_rate_pct} %), mean=${c.mean_rt_ms} ms, sd=${c.sd_rt_ms} ms`);
+        }
+        lines.push('');
+        for (const k of ['DE','VN','ES']) {
+            lines.push(`  Raw RTs ${k}: ${r.per_country[k].raw.join(', ')}`);
+        }
+    } else { lines.push('(not completed)'); }
+    lines.push('');
+
+    lines.push('================================================================');
+    lines.push('  END OF FILE');
+    lines.push('================================================================');
+    return lines.join('\n');
+}
+
+function buildFilename() {
+    const d  = new Date();
+    const ts = `${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}_${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}`;
+    const m  = (session.demographics?.matrikelnummer || 'unknown').replace(/[^0-9A-Za-z_-]/g, '');
+    return `mci_study_${m}_${ts}.txt`;
+}
+
+function renderDownload() {
+    const txt = buildReportText();
+    $('#preview').textContent = txt;
+    $('#filename-hint').textContent = `Dateiname: ${buildFilename()}`;
+}
+
+$('#download-btn').addEventListener('click', () => {
+    const txt = buildReportText();
+    const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url; a.download = buildFilename();
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+$('#restart-btn').addEventListener('click', () => {
+    if (!confirm('Sicher? Alle Daten werden verworfen.')) return;
+    location.reload();
+});
+
+// ===========================================================================
+// boot
+// ===========================================================================
+go('welcome');
+</script>
+
+</body>
+</html>
