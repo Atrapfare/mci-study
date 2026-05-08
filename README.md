@@ -1,7 +1,5 @@
 # MCI Reaction Time Study
 
-Single-Page-App für die Aufgabe B von Übungsblatt 02 (MCI SS 2026).
-
 ## Struktur
 
 ```
@@ -13,18 +11,6 @@ Single-Page-App für die Aufgabe B von Übungsblatt 02 (MCI SS 2026).
 │   └── es/es_01..10
 └── README.md
 ```
-
-## Lokal testen
-
-Doppelklick auf `index.html` reicht. Die App lädt alles aus `./images/`
-relativ. Es wird kein Server benötigt – alles läuft clientseitig.
-
-## Online deployen (GitHub Pages)
-
-1. Repo auf GitHub anlegen, Inhalte pushen.
-2. Repo → **Settings → Pages → Source: Deploy from a branch → main / root**.
-3. Nach 30–60 Sekunden ist die Studie unter
-   `https://<dein-username>.github.io/<reponame>/` erreichbar.
 
 ## Phasen
 
